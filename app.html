@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dalem OS Saúde — demonstração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --brand:oklch(49.4% .223 287); --brand2:oklch(65.3% .163 289); --grad:linear-gradient(120deg,var(--brand),var(--brand2));
+  --ink:oklch(20.3% .062 285); --ink-soft:oklch(38.3% .055 288); --border:oklch(91.9% .017 291);
+  --surface:oklch(96.8% .011 292); --muted-bg:oklch(95.8% .011 292); --tint:oklch(94.7% .024 291); --indigo:oklch(32.8% .147 283);
+  --card:#fff; --ok:oklch(50.8% .118 165.6); --ok-soft:oklch(95% .052 163); --warn:oklch(47.3% .137 46.2); --warn-soft:oklch(96% .06 85);
+  --bad:oklch(45.5% .188 13.7); --bad-soft:oklch(96.9% .015 12.4);
+  --shadow-soft:0 8px 24px -14px oklch(32.8% .147 283/.3); --shadow-el:0 18px 44px -22px oklch(32.8% .147 283/.45);
+  --muted:var(--ink-soft); --line:var(--border); --brand-soft:var(--tint);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand);text-decoration:none;font-weight:600}
+h1,h2,h3,.kpi .v,.manrope{font-family:Manrope,Inter,system-ui,sans-serif}
+/* cabeçalho */
+.top{position:sticky;top:0;z-index:40;height:70px;background:oklab(1 0 0/.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px}
+.brandpill{background:var(--grad);color:oklch(99% .003 285);font-family:Manrope,sans-serif;font-weight:800;font-size:14px;border-radius:22px;padding:6px 12px;white-space:nowrap}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:22px;padding:0 12px;height:44px;color:var(--ink-soft);background:#fff;cursor:pointer}
+.search kbd{font-family:ui-monospace,monospace;font-size:10px;font-weight:700;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:var(--ink)}
+.org b{display:block;font-size:14px;font-weight:600}.org small{font-size:11px;color:var(--ink-soft)}
+.user{margin-left:auto;display:flex;align-items:center;gap:10px;text-align:right}
+.user b{display:block;font-size:13px;font-weight:600}.user small{font-size:11px;color:var(--ink-soft)}
+.user img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+/* layout */
+.layout{display:grid;grid-template-columns:236px 1fr;gap:24px;padding:20px;max-width:1440px;margin:0 auto}
+aside{padding-top:96px;position:sticky;top:70px;align-self:start;max-height:calc(100vh - 70px);overflow:auto}
+nav button{display:flex;width:100%;text-align:left;gap:12px;align-items:center;border:0;background:none;padding:10px 12px;border-radius:22px;color:var(--ink-soft);font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:4px;transition:background .15s}
+nav button svg{width:17px;height:17px;stroke-width:1.75}
+nav button:hover{background:#fff}
+nav button.on{background:var(--grad);color:oklch(99% .003 285);box-shadow:0 18px 40px -14px oklch(49.4% .223 287/.55)}
+.nav-sec{display:none}
+main{min-width:0;padding-bottom:64px}
+.demo-bar{background:var(--tint);color:var(--indigo);border-radius:22px;padding:8px 8px 8px 16px;margin-bottom:18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.pagehead{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
+h1{font-size:24px;font-weight:800;margin:0;line-height:32px}
+.sub{color:var(--ink-soft);margin:2px 0 18px;font-size:14px;max-width:680px}
+.pagehead .sub{margin-bottom:0}
+.datepill{margin-left:auto;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:22px;padding:8px 14px;color:var(--ink-soft);white-space:nowrap}
+.datepill b{color:var(--ink)}
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:.67px solid var(--border);border-radius:26px;padding:20px;box-shadow:var(--shadow-soft)}
+.card h3{margin:0 0 10px;font-family:Inter,sans-serif;font-size:14px;font-weight:600}
+.card .card,.inner{border-radius:18px;box-shadow:none;border:.67px solid var(--border);padding:14px}
+.kpi{min-height:116px}
+.kpi .l{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.kpi .v{font-size:24px;font-weight:800;margin:10px 0 4px}
+.kpi .h{font-size:12px;color:var(--ink-soft)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;border:.67px solid var(--border);background:#fff;border-radius:999px;padding:0 16px;height:44px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink);transition:.15s}
+.btn:hover{border-color:var(--brand2);box-shadow:var(--shadow-soft)}
+.btn.p{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 12px 30px -14px oklch(49.4% .223 287/.6)}
+.btn.s{height:32px;padding:0 12px;font-size:12px}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--tint);color:var(--brand)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.n{background:var(--muted-bg);color:var(--ink-soft)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);font-weight:500}
+td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+input,select,textarea{border:.67px solid var(--border);border-radius:14px;padding:10px 14px;background:#fff;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 0 0 3px var(--tint)}
+textarea{min-height:100px;resize:vertical}
+label{font-size:12px;color:var(--ink-soft);display:block;margin:10px 0 4px;font-weight:500}
+.empty{color:var(--ink-soft);padding:26px 16px;text-align:center;border:.67px solid var(--border);border-radius:18px}
+.empty b{display:block;color:var(--ink);font-family:Manrope,sans-serif;font-size:15px;margin-bottom:4px}
+td.empty{border:0;border-radius:0}
+.alert{border:.67px solid var(--border);background:#fff;padding:12px 14px;border-radius:18px;margin-bottom:8px}
+.alert b{display:block;font-size:15px;font-weight:600}
+.alert small{display:block;color:var(--ink-soft);margin-top:6px}
+.alert.bad{background:var(--bad-soft);border-color:oklch(89.2% .058 10)}
+.alert.ok{background:#fff;color:var(--ink)}
+.alert.ok b{display:inline}
+.list-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.list-item:last-child{border-bottom:0}
+.time{font-weight:700;width:52px;font-family:Manrope,sans-serif}
+.muted{color:var(--ink-soft)}
+.modal-bg{position:fixed;inset:0;background:oklch(20.3% .062 285/.45);display:flex;align-items:flex-start;justify-content:center;padding:48px 16px;overflow:auto;z-index:60}
+.modal{background:#fff;border-radius:26px;padding:24px;width:min(720px,100%);box-shadow:var(--shadow-el)}
+.modal h3{font-size:18px;margin-top:0}
+.doc{border:1px solid var(--border);border-radius:14px;padding:28px;background:#fff;font-family:Georgia,serif}
+.doc .hd{display:flex;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
+.doc h3{font-family:Georgia,serif;font-size:16px}
+.doc .sig{margin-top:40px;text-align:center;border-top:1px solid var(--ink);width:60%;margin-left:auto;margin-right:auto;padding-top:6px}
+.bar{height:8px;background:var(--tint);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--grad)}
+.chart{display:flex;align-items:flex-end;gap:6px;height:160px;padding-top:10px}
+.chart div{flex:1;background:var(--grad);border-radius:8px 8px 0 0;position:relative;min-height:2px}
+.chart div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--ink-soft)}
+.tabs{display:inline-flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;background:#fff;border:.67px solid var(--border);border-radius:999px;padding:5px}
+.tabs button{border:0;background:none;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--ink)}
+.tabs button.on{background:var(--grad);color:#fff}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:16px;z-index:70;opacity:0;transition:.25s;box-shadow:var(--shadow-el)}
+.toast.on{opacity:1}
+.menu-btn{display:none}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  aside{position:fixed;left:-270px;top:70px;width:250px;z-index:45;background:var(--surface);height:calc(100vh - 70px);padding:16px 10px;transition:.2s;max-height:none}
+  aside.open{left:0;box-shadow:var(--shadow-el)}
+  .menu-btn{display:inline-flex}.search,.org small{display:none}.user div{display:none}
+  .g4,.g3,.g2{grid-template-columns:1fr 1fr}.pagehead{flex-wrap:wrap}.datepill{margin-left:0}
+}
+@media(max-width:560px){.g4,.g3,.g2{grid-template-columns:1fr}.org{display:none}}
+@media print{.top,aside,.demo-bar,.noprint{display:none!important}.modal-bg{position:static;background:none;padding:0}.modal{width:100%;box-shadow:none}.layout{display:block}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="btn s menu-btn" onclick="document.getElementById('side').classList.toggle('open')" aria-label="Menu"><i data-lucide="menu"></i></button>
+  <span class="brandpill">Dalem OS</span>
+  <div class="search" onclick="go('pacientes')"><i data-lucide="search" style="width:14px"></i> Buscar <kbd>Ctrl K</kbd></div>
+  <div class="org"><b id="org-nome">Clínica</b><small>Plano Basic • Clínicas e consultórios</small></div>
+  <div class="user"><div><b>Marco Aurélio</b><small>Proprietário</small></div><img src="avatar.jpg" alt="Foto de Marco Aurélio"><i data-lucide="chevron-down" style="width:16px"></i></div>
+</header>
+<div class="layout">
+  <aside id="side"><nav id="nav"></nav></aside>
+  <main id="main"></main>
+</div>
+<div id="modal"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Dalem OS Saúde — demonstração do Hack Brasil 2026
+   Todos os dados são SINTÉTICOS, gerados neste arquivo.
+   Nenhum dado real de paciente é usado ou armazenado.
+   ============================================================ */
+
+// ---------- utilidades ----------
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = v => (v || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const pad = n => String(n).padStart(2, '0');
+const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => isoDay(new Date());
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDay(d); };
+const fmtDay = iso => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', {weekday: 'short', day: '2-digit', month: '2-digit'});
+const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR');
+const now = () => new Date().toLocaleString('pt-BR');
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400);
+}
+
+// gerador pseudoaleatório com semente, para a demo ser sempre igual
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+
+// ---------- dados sintéticos ----------
+function gerarDados() {
+  const r = rng(2026);
+  const pick = a => a[Math.floor(r() * a.length)];
+  const nomes = ['Ana','Bruno','Camila','Diego','Elisa','Fábio','Gabriela','Heitor','Isadora','João','Kátia','Lucas','Marina','Nelson','Olívia','Paulo','Queila','Rafael','Sofia','Tiago','Úrsula','Vinícius','Wanda','Yara','Zeca'];
+  const sobren = ['Ficta','Exemplo','Demonstra','Simulado','Teste','Modelo','Amostra','Protótipo'];
+  const convs = [
+    {id: 'part', nome: 'Particular', tel: '—'},
+    {id: 'c1', nome: 'Plano Saúde Fictício', tel: '0800 000 0001'},
+    {id: 'c2', nome: 'Convênio Exemplo', tel: '0800 000 0002'},
+  ];
+  const profs = [
+    {id: 'p1', nome: 'Dra. Helena Ficta', esp: 'Clínica geral', reg: 'CRM-RJ 000001 (fictício)', repasse: 0.6, cor: '#6d4aff'},
+    {id: 'p2', nome: 'Dr. Otávio Exemplo', esp: 'Cardiologia', reg: 'CRM-RJ 000002 (fictício)', repasse: 0.55, cor: '#0ea5e9'},
+    {id: 'p3', nome: 'Dra. Lívia Modelo', esp: 'Psicologia', reg: 'CRP 05/00003 (fictício)', repasse: 0.7, cor: '#16a34a'},
+  ];
+  const pacientes = [];
+  for (let i = 0; i < 24; i++) {
+    const n = nomes[i] + ' ' + pick(sobren);
+    const conv = r() < 0.55 ? 'part' : pick(['c1', 'c2']);
+    pacientes.push({
+      id: 'pc' + i, nome: n,
+      nasc: `${1950 + Math.floor(r() * 55)}-${pad(1 + Math.floor(r() * 12))}-${pad(1 + Math.floor(r() * 28))}`,
+      whatsapp: r() < 0.85 ? `(21) 9${Math.floor(1000 + r() * 8999)}-0000` : '',
+      email: nomes[i].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + '@exemplo.test',
+      convenio: conv, alergias: r() < 0.2 ? pick(['Dipirona (exemplo)', 'Penicilina (exemplo)', 'Látex (exemplo)']) : '',
+      criado: addDays(today(), -Math.floor(r() * 120)), ultimaVisita: null,
+    });
+  }
+  const horas = ['08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00'];
+  const ag = [], cob = [], evol = [];
+  for (let d = -28; d <= 7; d++) {
+    const dia = addDays(today(), d);
+    const dow = new Date(dia + 'T12:00:00').getDay();
+    if (dow === 0) continue;
+    profs.forEach(p => {
+      const qtd = dow === 6 ? 2 : 3 + Math.floor(r() * 4);
+      const usadas = new Set();
+      for (let k = 0; k < qtd; k++) {
+        let h = pick(horas); if (usadas.has(h)) continue; usadas.add(h);
+        const pac = pick(pacientes);
+        const valor = p.id === 'p2' ? 350 : p.id === 'p3' ? 220 : 250;
+        let status;
+        if (d < 0) status = r() < 0.08 ? 'faltou' : r() < 0.05 ? 'cancelado' : 'atendido';
+        else if (d === 0) status = pick(['confirmado', 'confirmado', 'agendado', 'chegou', 'atendido']);
+        else status = r() < 0.5 ? 'confirmado' : 'agendado';
+        const a = {id: uid(), dia, hora: h, prof: p.id, pac: pac.id, tipo: pick(['Consulta', 'Retorno', 'Primeira consulta']), valor, status, convenio: pac.convenio};
+        ag.push(a);
+        if (status === 'atendido') {
+          if (!pac.ultimaVisita || pac.ultimaVisita < dia) pac.ultimaVisita = dia;
+          const forma = pac.convenio !== 'part' ? 'Convênio' : pick(['Pix', 'Pix', 'Cartão de crédito', 'Cartão de débito', 'Dinheiro']);
+          const pago = d < -3 ? r() < 0.93 : r() < 0.6;
+          cob.push({id: uid(), ag: a.id, pac: pac.id, prof: p.id, dia, valor, forma, status: pago ? 'pago' : 'pendente', pagoEm: pago ? dia : null});
+          evol.push({id: uid(), pac: pac.id, prof: p.id, dia, texto: 'Registro de atendimento de exemplo. Paciente fictício, dados gerados para demonstração.', docs: []});
+        }
+      }
+    });
+  }
+  ag.sort((a, b) => (a.dia + a.hora).localeCompare(b.dia + b.hora));
+  const autoriz = [
+    {id: uid(), pac: 'pc3', conv: 'c1', proc: 'Ecocardiograma', codigo: 'AUT-000123', validade: addDays(today(), 25), status: 'autorizada', anexo: true},
+    {id: uid(), pac: 'pc7', conv: 'c2', proc: 'Consulta cardiológica', codigo: '', validade: '', status: 'solicitada', anexo: false},
+    {id: uid(), pac: 'pc11', conv: 'c1', proc: 'Psicoterapia — 10 sessões', codigo: '', validade: '', status: 'negada', anexo: true},
+  ];
+  const fila = [
+    {id: uid(), nome: 'Rita Exemplo', tel: '(21) 90000-1111', prof: 'p2', obs: 'Prefere manhã', desde: addDays(today(), -2)},
+    {id: uid(), nome: 'Caio Fictício', tel: '(21) 90000-2222', prof: 'p1', obs: 'Qualquer horário', desde: addDays(today(), -1)},
+  ];
+  const aval = [
+    {id: uid(), pac: 'pc2', nota: 5, texto: 'Atendimento excelente, muito atenciosa.', dia: addDays(today(), -6), resposta: 'Obrigada pela confiança! Ficamos felizes em cuidar de você.'},
+    {id: uid(), pac: 'pc5', nota: 4, texto: 'Bom atendimento, um pouco de espera.', dia: addDays(today(), -4), resposta: ''},
+    {id: uid(), pac: 'pc9', nota: 2, texto: 'Esperei muito além do horário.', dia: addDays(today(), -3), resposta: '', privado: true},
+  ];
+  return {
+    versao: 4,
+    clinica: {nome: 'Clinica Marco', cnpj: '', endereco: '', telefone: '', linkGoogle: '', taxaCartao: 0.035, taxaPix: 0},
+    profs, pacientes, convs, ag, cob, evol, autoriz, fila, aval,
+    convites: [],
+    caixa: null, caixas: [],
+    auditoria: [{quem: 'Sistema', acao: 'Demonstração criada com dados sintéticos', quando: now()}],
+  };
+}
+
+// ---------- estado (localStorage protegido) ----------
+const KEY = 'dalem-os-saude-demo';
+let S;
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o.versao === 4) return o; } } catch (e) {}
+  return gerarDados();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function audit(acao) { S.auditoria.unshift({quem: 'Você (recepção)', acao, quando: now()}); save(); }
+S = load();
+
+const pac = id => S.pacientes.find(p => p.id === id) || {nome: '—'};
+const prof = id => S.profs.find(p => p.id === id) || {nome: '—'};
+const conv = id => S.convs.find(c => c.id === id) || {nome: 'Particular'};
+const idade = nasc => { const d = new Date(nasc), n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n < new Date(n.getFullYear(), d.getMonth(), d.getDate())) a--; return a; };
+
+// ---------- navegação ----------
+const ROTAS = [
+  ['painel', 'layout-grid', 'Painel'],
+  ['agenda', 'calendar-days', 'Agenda'],
+  ['pacientes', 'users', 'Pacientes'],
+  ['atendimento', 'stethoscope', 'Atendimento médico'],
+  ['financeiro', 'credit-card', 'Financeiro'],
+  ['caixa', 'wallet', 'Caixa do dia'],
+  ['convenios', 'building-2', 'Convênios'],
+  ['relatorios', 'trending-up', 'Relatórios'],
+  ['reputacao', 'star', 'Reputação'],
+  ['retorno', 'rotate-ccw', 'Trazer de volta'],
+  ['lgpd', 'shield', 'Segurança e LGPD'],
+  ['config', 'settings', 'Configurações'],
+];
+let rota = 'painel', rotaArg = null;
+function go(r, arg = null) { rota = r; rotaArg = arg; render(); $('#side').classList.remove('open'); window.scrollTo(0, 0); }
+function renderNav() {
+  $('#nav').innerHTML = ROTAS.map(x => `<button class="${rota === x[0] ? 'on' : ''}" onclick="go('${x[0]}')"><i data-lucide="${x[1]}"></i>${x[2]}</button>`).join('');
+}
+function demoBar() {
+  return `<div class="demo-bar"><span><b>Demonstração com dados 100% fictícios.</b> Nenhum paciente real; o que você fizer fica só neste navegador.</span>
+  <button class="btn s" onclick="resetar()"><i data-lucide="refresh-cw" style="width:14px"></i> Recomeçar a demo</button></div>`;
+}
+
+function resetar() { try { localStorage.removeItem(KEY); } catch (e) {} S = gerarDados(); go('painel'); toast('Demo reiniciada'); }
+
+// ---------- painel ----------
+function vPainel() {
+  const d = today();
+  const agHoje = S.ag.filter(a => a.dia === d && a.status !== 'cancelado');
+  const semConf = agHoje.filter(a => a.status === 'agendado');
+  const pend = S.cob.filter(c => c.status === 'pendente');
+  const semRegistro = agHoje.filter(a => a.status === 'atendido' && !S.evol.some(e => e.pac === a.pac && e.dia === d && e.prof === a.prof));
+  const recHoje = S.cob.filter(c => c.status === 'pago' && c.pagoEm === d).reduce((s, c) => s + c.valor, 0);
+  const slots = S.profs.length * 15;
+  const ocup = Math.round(agHoje.filter(a => ['confirmado', 'chegou', 'atendido'].includes(a.status)).length / slots * 100);
+  const falta = [];
+  if (!S.clinica.cnpj) falta.push(['CNPJ da clínica', 'Receitas e atestados saem sem o CNPJ no cabeçalho.']);
+  if (!S.clinica.endereco) falta.push(['Endereço da clínica', 'Quem recebe o documento não sabe onde a clínica fica.']);
+  if (!S.clinica.linkGoogle) falta.push(['Link do perfil no Google', 'Os pedidos de avaliação saem sem para onde ir.']);
+  const h = new Date().getHours();
+  const saud = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const agora = new Date();
+  const pendTxt = [];
+  if (semConf.length) pendTxt.push(`${semConf.length} paciente(s) de hoje ainda sem confirmação`);
+  if (pend.length) pendTxt.push(`${pend.length} cobrança(s) em aberto`);
+  if (!S.caixa) pendTxt.push('caixa do dia ainda fechado');
+  const tags = {'CNPJ da clínica': 'Documento sai errado', 'Endereço da clínica': 'Documento sai errado', 'Link do perfil no Google': 'Recurso parado'};
+  return `<div class="pagehead"><div class="sp"><h1>${saud}, Marco</h1><p class="sub">Aqui está o que precisa da sua atenção na ${esc(S.clinica.nome)}.</p></div>
+    <div class="datepill"><i data-lucide="calendar" style="width:16px"></i>${agora.toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric', month: 'long'})} <b>${agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</b></div></div>
+  <div class="card"><h3>O que precisa de você hoje</h3>
+    ${pendTxt.length ? pendTxt.map(t => `<div class="row muted" style="margin-top:6px"><i data-lucide="alert-circle" style="width:16px;color:var(--brand)"></i>${t}</div>`).join('') : '<div class="row muted"><i data-lucide="check-circle-2" style="width:16px;color:var(--brand)"></i>Nada pendente. Convênios, cobranças e caixa estão em dia.</div>'}
+  </div>
+  ${falta.length ? `<div class="card" style="margin-top:22px"><h3 style="margin-bottom:2px">Falta configurar</h3><p class="sub" style="margin-bottom:14px">Seus documentos impressos estão saindo incompletos em mais de um ponto.</p>
+    ${falta.map(f => `<div class="alert row"><div class="sp"><b>${f[0]}</b><div class="muted" style="font-size:12.5px">${f[1]}</div><small>${tags[f[0]] || ''}</small></div><button class="btn" onclick="go('config')">Preencher</button></div>`).join('')}</div>` : ''}
+  <div class="grid g4" style="margin-top:22px">
+    <div class="card kpi"><div class="l">Prioridade</div><div class="v">${semConf.length}</div><div class="h">pacientes sem confirmação · <a href="#" onclick="go('agenda');return false">Confirmar na agenda →</a></div></div>
+    <div class="card kpi"><div class="l">Prioridade</div><div class="v">${pend.length}</div><div class="h">cobranças pendentes · ${brl(pend.reduce((s, c) => s + c.valor, 0))} · <a href="#" onclick="go('financeiro');return false">Ver →</a></div></div>
+    <div class="card kpi"><div class="l">Prioridade</div><div class="v">${semRegistro.length}</div><div class="h">atendimentos p/ registrar · <a href="#" onclick="go('atendimento');return false">Abrir →</a></div></div>
+    <div class="card kpi"><div class="l">Prioridade</div><div class="v">${S.caixa ? 'Caixa aberto' : 'Caixa fechado'}</div><div class="h"><a href="#" onclick="go('caixa');return false">${S.caixa ? 'Ver caixa' : 'Abrir caixa'} →</a></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card"><div class="row"><h3 class="sp" style="margin:0">Agenda no dia</h3><span class="pill">Hoje · ${agHoje.length} agendamento(s)</span></div>
+      ${agHoje.length ? agHoje.slice(0, 8).map(a => `<div class="list-item"><span class="time">${a.hora}</span><div class="sp"><b>${esc(pac(a.pac).nome)}</b><div class="muted" style="font-size:12.5px">${esc(prof(a.prof).nome)} · ${a.tipo}</div></div>${statusPill(a.status)}</div>`).join('') : '<div class="empty"><b>Nenhum agendamento neste período.</b></div>'}
+      <div style="margin-top:10px"><button class="btn" onclick="go('agenda')">Abrir a agenda →</button></div></div>
+    <div class="card"><h3>Resumo no dia</h3>
+      <div class="row"><span class="sp muted">Ocupação (confirmados)</span><b>${ocup}%</b></div><div class="bar" style="margin:6px 0 14px"><i style="width:${Math.min(ocup, 100)}%"></i></div>
+      <div class="grid g2" style="gap:12px">
+        <div class="inner kpi" style="min-height:0"><div class="l">Recebido no dia</div><div class="v" style="font-size:20px">${brl(recHoje)}</div></div>
+        <div class="inner kpi" style="min-height:0"><div class="l">A receber (total)</div><div class="v" style="font-size:20px">${brl(pend.reduce((s, c) => s + c.valor, 0))}</div></div>
+        <div class="inner kpi" style="min-height:0"><div class="l">Pacientes</div><div class="v" style="font-size:20px">${S.pacientes.length}</div></div>
+        <div class="inner kpi" style="min-height:0"><div class="l">Fila de espera</div><div class="v" style="font-size:20px">${S.fila.length}</div></div>
+      </div>
+      <div style="margin-top:12px"><button class="btn" onclick="go('relatorios')">Ver relatórios completos</button></div></div>
+  </div>`;
+}
+function statusPill(s) {
+  const m = {agendado: ['n', 'Aguardando confirmação'], confirmado: ['', 'Confirmado'], chegou: ['warn', 'Chegou'], atendido: ['ok', 'Atendido'], faltou: ['bad', 'Faltou'], cancelado: ['bad', 'Cancelado']};
+  const x = m[s] || ['n', s]; return `<span class="pill ${x[0]}">${x[1]}</span>`;
+}
+
+// ---------- agenda ----------
+let agDia = today(), agProf = 'todos';
+function vAgenda() {
+  const lista = S.ag.filter(a => a.dia === agDia && (agProf === 'todos' || a.prof === agProf));
+  const c = s => lista.filter(a => a.status === s).length;
+  const rec = S.cob.filter(x => x.status === 'pago' && x.pagoEm === agDia).reduce((s, x) => s + x.valor, 0);
+  return `<div class="pagehead"><div class="sp"><h1>Agenda</h1><p class="sub">Confirme, marque a chegada e atenda. Cada passo já gera a cobrança e o registro.</p></div>
+    <button class="btn p" onclick="novoAg()">+ Novo agendamento</button></div>
+  <div class="grid g4">
+    <div class="card kpi"><div class="l">No dia</div><div class="v">${lista.filter(a => a.status !== 'cancelado').length}</div></div>
+    <div class="card kpi"><div class="l">Confirmados</div><div class="v">${c('confirmado') + c('chegou')}</div></div>
+    <div class="card kpi"><div class="l">Atendidos</div><div class="v">${c('atendido')}</div></div>
+    <div class="card kpi"><div class="l">Recebido no dia</div><div class="v">${brl(rec)}</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn s" onclick="agDia=addDays(agDia,-1);render()">‹</button>
+      <button class="btn s" onclick="agDia=today();render()">Hoje</button>
+      <button class="btn s" onclick="agDia=addDays(agDia,1);render()">›</button>
+      <b style="margin-left:6px">${new Date(agDia + 'T12:00:00').toLocaleDateString('pt-BR', {weekday: 'long', day: '2-digit', month: 'long'})}</b>
+      <span class="sp"></span>
+      <select style="width:auto" onchange="agProf=this.value;render()"><option value="todos">Todos os profissionais</option>${S.profs.map(p => `<option value="${p.id}" ${agProf === p.id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select>
+    </div>
+    <div class="tw"><table><thead><tr><th>Hora</th><th>Paciente</th><th>Profissional</th><th>Tipo</th><th>Status</th><th></th></tr></thead><tbody>
+    ${lista.length ? lista.map(a => `<tr><td><b>${a.hora}</b></td><td>${esc(pac(a.pac).nome)}<div class="muted" style="font-size:12px">${esc(conv(a.convenio).nome)}</div></td><td>${esc(prof(a.prof).nome)}</td><td>${a.tipo}</td><td>${statusPill(a.status)}</td><td style="white-space:nowrap">${acoesAg(a)}</td></tr>`).join('') : `<tr><td colspan="6" class="empty">Nenhum agendamento neste dia.</td></tr>`}
+    </tbody></table></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row"><h3 class="sp" style="margin:0">Fila de espera</h3><button class="btn s" onclick="novaFila()">+ Anotar na fila</button></div>
+    <p class="muted">Quem quis horário e não conseguiu. Quando alguém cancelar, o sistema sugere quem chamar.</p>
+    ${S.fila.length ? S.fila.map(f => `<div class="list-item"><div class="sp"><b>${esc(f.nome)}</b> · ${esc(f.tel)}<div class="muted">${esc(prof(f.prof).nome)} · ${esc(f.obs)} · desde ${fmtDate(f.desde)}</div></div><button class="btn s" onclick="tirarFila('${f.id}')">Já marcado</button></div>`).join('') : '<div class="empty">Ninguém esperando.</div>'}
+  </div>`;
+}
+function acoesAg(a) {
+  const b = (t, f, p) => `<button class="btn s ${p ? 'p' : ''}" onclick="${f}">${t}</button> `;
+  if (a.status === 'agendado') return b('Confirmar', `mudaAg('${a.id}','confirmado')`, 1) + b('Lembrete', `lembrete('${a.id}')`) + b('Cancelar', `cancelaAg('${a.id}')`);
+  if (a.status === 'confirmado') return b('Chegou', `mudaAg('${a.id}','chegou')`, 1) + b('Faltou', `mudaAg('${a.id}','faltou')`) + b('Cancelar', `cancelaAg('${a.id}')`);
+  if (a.status === 'chegou') return b('Atender', `go('atendimento','${a.id}')`, 1);
+  if (a.status === 'atendido') { const c = S.cob.find(x => x.ag === a.id); return c && c.status === 'pendente' ? b('Receber', `receber('${c.id}')`, 1) : '<span class="muted">✓ pago</span>'; }
+  return '';
+}
+function mudaAg(id, st) { const a = S.ag.find(x => x.id === id); a.status = st; audit(`Agendamento de ${pac(a.pac).nome} → ${st}`); toast('Atualizado'); render(); }
+function cancelaAg(id) {
+  const a = S.ag.find(x => x.id === id); a.status = 'cancelado'; audit(`Cancelou horário ${a.hora} de ${pac(a.pac).nome}`);
+  const f = S.fila.find(x => x.prof === a.prof) || S.fila[0];
+  if (f) modal(`<h3>Horário liberado: ${fmtDay(a.dia)} às ${a.hora}</h3><p>Na fila de espera de ${esc(prof(a.prof).nome)} está <b>${esc(f.nome)}</b> (${esc(f.tel)}). Ligue ou mande mensagem agora para não perder o horário.</p>
+    <div class="row"><button class="btn p" onclick="encaixe('${a.id}','${f.id}')">Encaixar ${esc(f.nome)} neste horário</button><button class="btn" onclick="closeModal()">Depois</button></div>`);
+  else toast('Horário cancelado'); render();
+}
+function encaixe(agId, filaId) {
+  const a = S.ag.find(x => x.id === agId), f = S.fila.find(x => x.id === filaId);
+  const np = {id: 'pc' + uid(), nome: f.nome, nasc: '1990-01-01', whatsapp: f.tel, email: '', convenio: 'part', alergias: '', criado: today(), ultimaVisita: null};
+  S.pacientes.push(np);
+  S.ag.push({id: uid(), dia: a.dia, hora: a.hora, prof: a.prof, pac: np.id, tipo: 'Primeira consulta', valor: a.valor, status: 'confirmado', convenio: 'part'});
+  S.fila = S.fila.filter(x => x.id !== filaId); audit(`Encaixou ${f.nome} da fila de espera`); closeModal(); toast('Encaixe feito — horário não foi perdido'); render();
+}
+function lembrete(id) {
+  const a = S.ag.find(x => x.id === id), p = pac(a.pac);
+  modal(`<h3>Lembrete de consulta</h3><p class="muted">Mensagem pronta para enviar por WhatsApp (${esc(p.whatsapp || 'sem WhatsApp no cadastro')}).</p>
+  <textarea id="msg">Olá, ${esc(p.nome.split(' ')[0])}! Lembrando da sua consulta com ${esc(prof(a.prof).nome)} em ${fmtDay(a.dia)} às ${a.hora}. Responda 1 para confirmar ou 2 para remarcar.</textarea>
+  <div class="row" style="margin-top:10px"><button class="btn p" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#msg').value);toast('Mensagem copiada');closeModal()">Copiar mensagem</button><button class="btn" onclick="closeModal()">Fechar</button></div>
+  <p class="muted" style="font-size:12px">Na demo a mensagem não é enviada de verdade.</p>`);
+}
+function novoAg() {
+  modal(`<h3>Novo agendamento</h3>
+  <label>Paciente</label><select id="f-pac">${S.pacientes.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select>
+  <div class="grid g3"><div><label>Data</label><input type="date" id="f-dia" value="${agDia}"></div><div><label>Hora</label><input type="time" id="f-hora" value="10:00"></div>
+  <div><label>Profissional</label><select id="f-prof">${S.profs.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select></div></div>
+  <label>Tipo</label><select id="f-tipo"><option>Consulta</option><option>Retorno</option><option>Primeira consulta</option></select>
+  <div class="row" style="margin-top:14px"><button class="btn p" onclick="salvaAg()">Salvar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function salvaAg() {
+  const p = pac($('#f-pac').value), pr = $('#f-prof').value, dia = $('#f-dia').value, hora = $('#f-hora').value;
+  if (S.ag.some(a => a.dia === dia && a.hora === hora && a.prof === pr && a.status !== 'cancelado')) { toast('Esse profissional já tem paciente neste horário'); return; }
+  S.ag.push({id: uid(), dia, hora, prof: pr, pac: p.id, tipo: $('#f-tipo').value, valor: pr === 'p2' ? 350 : pr === 'p3' ? 220 : 250, status: 'agendado', convenio: p.convenio});
+  S.ag.sort((a, b) => (a.dia + a.hora).localeCompare(b.dia + b.hora));
+  agDia = dia; audit(`Agendou ${p.nome} em ${fmtDate(dia)} ${hora}`); closeModal(); toast('Agendado'); render();
+}
+function novaFila() {
+  modal(`<h3>Anotar na fila de espera</h3><label>Nome</label><input id="q-n"><label>Telefone</label><input id="q-t">
+  <label>Profissional</label><select id="q-p">${S.profs.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select><label>Observação</label><input id="q-o" placeholder="Ex.: só de manhã">
+  <div class="row" style="margin-top:14px"><button class="btn p" onclick="salvaFila()">Anotar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function salvaFila() { const n = $('#q-n').value.trim(); if (!n) return toast('Informe o nome'); S.fila.push({id: uid(), nome: n, tel: $('#q-t').value, prof: $('#q-p').value, obs: $('#q-o').value, desde: today()}); audit(`Anotou ${n} na fila de espera`); closeModal(); render(); }
+function tirarFila(id) { S.fila = S.fila.filter(f => f.id !== id); save(); render(); }
+
+// ---------- pacientes ----------
+let busca = '';
+function vPacientes() {
+  if (rotaArg) return vFicha(rotaArg);
+  const l = S.pacientes.filter(p => p.nome.toLowerCase().includes(busca.toLowerCase()));
+  const novos = S.pacientes.filter(p => p.criado >= addDays(today(), -30)).length;
+  return `<div class="pagehead"><div class="sp"><h1>Pacientes</h1><p class="sub">Ficha completa, histórico e documentos. Cada clínica só vê os próprios pacientes.</p></div><button class="btn p" onclick="novoPac()">+ Novo paciente</button></div>
+  <div class="grid g4"><div class="card kpi"><div class="l">Cadastrados</div><div class="v">${S.pacientes.length}</div></div>
+  <div class="card kpi"><div class="l">Novos (30 dias)</div><div class="v">${novos}</div></div>
+  <div class="card kpi"><div class="l">Com WhatsApp</div><div class="v">${S.pacientes.filter(p => p.whatsapp).length}</div><div class="h">prontos para lembrete</div></div>
+  <div class="card kpi"><div class="l">Com convênio</div><div class="v">${S.pacientes.filter(p => p.convenio !== 'part').length}</div></div></div>
+  <div class="card" style="margin-top:14px"><input placeholder="Buscar paciente pelo nome…" value="${esc(busca)}" oninput="busca=this.value;render();const i=document.querySelector('main input');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+  <div class="tw" style="margin-top:10px"><table><thead><tr><th>Nome</th><th>Idade</th><th>Convênio</th><th>Última visita</th><th></th></tr></thead><tbody>
+  ${l.map(p => `<tr><td><b>${esc(p.nome)}</b>${p.alergias ? ' <span class="pill bad">alergia</span>' : ''}</td><td>${idade(p.nasc)}</td><td>${esc(conv(p.convenio).nome)}</td><td>${p.ultimaVisita ? fmtDate(p.ultimaVisita) : '—'}</td><td><button class="btn s" onclick="go('pacientes','${p.id}')">Abrir ficha</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">Ninguém encontrado.</td></tr>'}
+  </tbody></table></div></div>`;
+}
+function vFicha(id) {
+  const p = pac(id); const ev = S.evol.filter(e => e.pac === id).sort((a, b) => b.dia.localeCompare(a.dia));
+  const cb = S.cob.filter(c => c.pac === id); const prox = S.ag.filter(a => a.pac === id && a.dia >= today() && a.status !== 'cancelado');
+  return `<button class="btn s" onclick="go('pacientes')">← Pacientes</button>
+  <div class="row" style="margin-top:10px"><div class="sp"><h1>${esc(p.nome)}</h1><p class="sub">${idade(p.nasc)} anos · ${esc(conv(p.convenio).nome)} · ${esc(p.whatsapp || 'sem WhatsApp')}</p></div>
+  <button class="btn" onclick="exportaTitular('${id}')">Exportar dados (LGPD)</button><button class="btn" onclick="eliminaTitular('${id}')">Eliminar dados pessoais</button></div>
+  ${p.alergias ? `<div class="alert bad"><b>Alergia registrada:</b> ${esc(p.alergias)}</div>` : ''}
+  <div class="grid g3"><div class="card kpi"><div class="l">Atendimentos</div><div class="v">${ev.length}</div></div>
+  <div class="card kpi"><div class="l">Próximos horários</div><div class="v">${prox.length}</div><div class="h">${prox[0] ? fmtDay(prox[0].dia) + ' ' + prox[0].hora : '—'}</div></div>
+  <div class="card kpi"><div class="l">Em aberto</div><div class="v">${brl(cb.filter(c => c.status === 'pendente').reduce((s, c) => s + c.valor, 0))}</div></div></div>
+  <div class="card" style="margin-top:14px"><h3>Prontuário — histórico</h3>
+  ${ev.length ? ev.map(e => `<div class="list-item" style="align-items:flex-start"><div style="width:110px"><b>${fmtDate(e.dia)}</b><div class="muted" style="font-size:12px">${esc(prof(e.prof).nome)}</div></div><div class="sp">${esc(e.texto)}${e.docs.length ? `<div style="margin-top:4px">${e.docs.map(d => `<span class="pill">${esc(d)}</span>`).join(' ')}</div>` : ''}</div></div>`).join('') : '<div class="empty">Sem atendimentos registrados.</div>'}
+  </div>`;
+}
+function novoPac() {
+  modal(`<h3>Novo paciente</h3><p class="muted">Use apenas dados fictícios nesta demonstração.</p><label>Nome</label><input id="n-nome"><div class="grid g2"><div><label>Nascimento</label><input type="date" id="n-nasc" value="1990-01-01"></div><div><label>WhatsApp</label><input id="n-tel"></div></div>
+  <label>Convênio</label><select id="n-conv">${S.convs.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select><label>Alergias</label><input id="n-al">
+  <div class="row" style="margin-top:14px"><button class="btn p" onclick="salvaPac()">Salvar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function salvaPac() { const n = $('#n-nome').value.trim(); if (!n) return toast('Informe o nome'); const id = 'pc' + uid(); S.pacientes.push({id, nome: n, nasc: $('#n-nasc').value, whatsapp: $('#n-tel').value, email: '', convenio: $('#n-conv').value, alergias: $('#n-al').value, criado: today(), ultimaVisita: null}); audit(`Cadastrou paciente ${n}`); closeModal(); go('pacientes', id); }
+function exportaTitular(id) {
+  const p = pac(id); const dados = {paciente: p, atendimentos: S.evol.filter(e => e.pac === id), cobrancas: S.cob.filter(c => c.pac === id), agendamentos: S.ag.filter(a => a.pac === id)};
+  const blob = new Blob([JSON.stringify(dados, null, 2)], {type: 'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `dados-${p.nome.replace(/\s+/g, '-')}.json`; a.click();
+  audit(`Exportou os dados do titular ${p.nome} (LGPD art. 18)`); toast('Arquivo gerado');
+}
+function eliminaTitular(id) {
+  const p = pac(id);
+  modal(`<h3>Eliminar dados pessoais de ${esc(p.nome)}</h3>
+  <div class="alert"><b>O que sai:</b> telefone, e-mail, data de nascimento e o nome passa a ser um código.</div>
+  <div class="alert ok"><b>O que fica (obrigação legal):</b> prontuário (guarda mínima de 20 anos, Lei 13.787/2018) e cobranças (obrigação fiscal).</div>
+  <div class="row"><button class="btn p" onclick="confirmaElim('${id}')">Eliminar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function confirmaElim(id) { const p = pac(id); const antigo = p.nome; p.nome = 'Titular ' + id.slice(-4).toUpperCase(); p.whatsapp = ''; p.email = ''; p.nasc = '1900-01-01'; audit(`Eliminou dados pessoais de ${antigo} (LGPD) — prontuário e cobranças mantidos`); closeModal(); toast('Dados pessoais eliminados'); render(); }
+
+// ---------- atendimento ----------
+function vAtendimento() {
+  const filaHoje = S.ag.filter(a => a.dia === today() && ['chegou', 'confirmado'].includes(a.status));
+  const a = rotaArg ? S.ag.find(x => x.id === rotaArg) : null;
+  if (!a) return `<h1>Atendimento</h1><p class="sub">Escolha o paciente que chegou. A ficha abre ao lado com o histórico, as alergias e o que foi feito antes.</p>
+  <div class="card">${filaHoje.length ? filaHoje.map(x => `<div class="list-item"><span class="time">${x.hora}</span><div class="sp"><b>${esc(pac(x.pac).nome)}</b><div class="muted">${esc(prof(x.prof).nome)}</div></div>${statusPill(x.status)} <button class="btn s p" onclick="go('atendimento','${x.id}')">Iniciar atendimento</button></div>`).join('') : '<div class="empty">Ninguém aguardando atendimento agora.</div>'}</div>`;
+  const p = pac(a.pac), pr = prof(a.prof);
+  const hist = S.evol.filter(e => e.pac === p.id).sort((x, y) => y.dia.localeCompare(x.dia)).slice(0, 4);
+  return `<button class="btn s" onclick="go('atendimento')">← Fila</button>
+  <h1 style="margin-top:10px">Atendendo ${esc(p.nome)}</h1><p class="sub">${idade(p.nasc)} anos · ${esc(conv(p.convenio).nome)} · com ${esc(pr.nome)} (${esc(pr.esp)})</p>
+  ${p.alergias ? `<div class="alert bad"><b>Atenção — alergia:</b> ${esc(p.alergias)}</div>` : ''}
+  <div class="grid g2">
+    <div class="card"><h3>Registro do atendimento</h3>
+      <label>Queixa e evolução (escrita pelo profissional)</label><textarea id="ev-txt" placeholder="Descreva o atendimento…"></textarea>
+      <label>Documentos para gerar</label>
+      <div class="row"><label class="row" style="margin:0;color:var(--ink)"><input type="checkbox" id="d-rec" style="width:auto"> Receita</label>
+      <label class="row" style="margin:0;color:var(--ink)"><input type="checkbox" id="d-at" style="width:auto"> Atestado</label>
+      <label class="row" style="margin:0;color:var(--ink)"><input type="checkbox" id="d-ex" style="width:auto"> Pedido de exame</label></div>
+      <div id="doc-campos"></div>
+      <p class="muted" style="font-size:12px">O Dalem OS não diagnostica nem prescreve: quem decide é o profissional. O sistema só organiza, imprime com assinatura e registro, e guarda no prontuário.</p>
+      <div class="row" style="margin-top:10px"><button class="btn p" onclick="finaliza('${a.id}')">Finalizar atendimento</button></div>
+    </div>
+    <div class="card"><h3>Histórico recente</h3>${hist.length ? hist.map(e => `<div class="list-item" style="align-items:flex-start"><b style="width:90px">${fmtDate(e.dia)}</b><div class="sp">${esc(e.texto)}</div></div>`).join('') : '<div class="empty">Primeira consulta.</div>'}</div>
+  </div>`;
+}
+function finaliza(agId) {
+  const a = S.ag.find(x => x.id === agId), p = pac(a.pac), pr = prof(a.prof);
+  const txt = $('#ev-txt').value.trim(); if (!txt) return toast('Escreva o registro do atendimento');
+  const docs = []; if ($('#d-rec').checked) docs.push('Receita'); if ($('#d-at').checked) docs.push('Atestado'); if ($('#d-ex').checked) docs.push('Pedido de exame');
+  a.status = 'atendido'; p.ultimaVisita = today();
+  S.evol.push({id: uid(), pac: p.id, prof: pr.id, dia: today(), texto: txt, docs});
+  const forma = p.convenio !== 'part' ? 'Convênio' : 'Pix';
+  const c = {id: uid(), ag: a.id, pac: p.id, prof: pr.id, dia: today(), valor: a.valor, forma, status: 'pendente', pagoEm: null};
+  S.cob.push(c);
+  S.convites.push({pac: p.id, dia: today()});
+  audit(`Finalizou atendimento de ${p.nome}${docs.length ? ' com ' + docs.join(', ') : ''}`);
+  if (docs.length) mostraDoc(docs, p, pr, txt); else { toast('Atendimento registrado e cobrança gerada'); go('financeiro'); }
+}
+function mostraDoc(docs, p, pr, txt) {
+  const cab = `<div class="hd"><div><b>${esc(S.clinica.nome)}</b><div style="font-size:12px">${S.clinica.cnpj ? 'CNPJ ' + esc(S.clinica.cnpj) : '<span style="color:#b91c1c">CNPJ não configurado</span>'}</div></div><div style="font-size:12px;text-align:right">${esc(S.clinica.endereco || 'Endereço não configurado')}<br>${esc(S.clinica.telefone)}</div></div>`;
+  const ass = `<div class="sig">${esc(pr.nome)}<br><small>${esc(pr.reg)}</small></div>`;
+  const corpo = d => d === 'Receita' ? `<h3>RECEITUÁRIO</h3><p>Paciente: <b>${esc(p.nome)}</b></p><p style="min-height:90px">Prescrição definida pelo profissional (exemplo fictício).</p>`
+    : d === 'Atestado' ? `<h3>ATESTADO</h3><p>Atesto, para os devidos fins, que <b>${esc(p.nome)}</b> esteve em atendimento nesta data, ${fmtDate(today())}.</p>`
+    : `<h3>PEDIDO DE EXAME</h3><p>Paciente: <b>${esc(p.nome)}</b></p><p style="min-height:60px">Exames solicitados pelo profissional (exemplo fictício).</p>`;
+  modal(`<div class="noprint row"><h3 class="sp">Documentos prontos para imprimir</h3><button class="btn p" onclick="window.print()">Imprimir</button><button class="btn" onclick="closeModal();go('financeiro')">Fechar</button></div>
+  ${docs.map(d => `<div class="doc" style="margin-top:12px">${cab}${corpo(d)}<p style="font-size:12px">${fmtDate(today())}</p>${ass}</div>`).join('')}`);
+}
+
+// ---------- financeiro ----------
+let finFiltro = 'todos';
+function liquido(c) { const t = c.forma.startsWith('Cartão') ? S.clinica.taxaCartao : c.forma === 'Pix' ? S.clinica.taxaPix : 0; return c.valor * (1 - t); }
+function vFinanceiro() {
+  const mes = today().slice(0, 7);
+  const pagosMes = S.cob.filter(c => c.status === 'pago' && (c.pagoEm || '').startsWith(mes));
+  const bruto = pagosMes.reduce((s, c) => s + c.valor, 0), liq = pagosMes.reduce((s, c) => s + liquido(c), 0);
+  const pend = S.cob.filter(c => c.status === 'pendente');
+  const l = S.cob.filter(c => finFiltro === 'todos' || c.status === finFiltro).sort((a, b) => b.dia.localeCompare(a.dia)).slice(0, 40);
+  const rep = S.profs.map(p => { const f = pagosMes.filter(c => c.prof === p.id).reduce((s, c) => s + c.valor, 0); return {p, f, r: f * p.repasse}; });
+  return `<div class="pagehead"><div class="sp"><h1>Financeiro</h1><p class="sub">Toda consulta finalizada vira cobrança sozinha. Pix, cartão, dinheiro ou convênio, com a taxa da maquininha descontada.</p></div><button class="btn" onclick="exportaContador()">Exportar para o contador</button><button class="btn" onclick="go('config')">Meios de pagamento</button></div>
+  <div class="tabs"><button class="on">Financeiro</button><button onclick="go('caixa')">Caixa do dia</button></div>
+  <div class="grid g4"><div class="card kpi"><div class="l">A receber</div><div class="v">${brl(pend.reduce((s, c) => s + c.valor, 0))}</div><div class="h">${pend.length} pendentes</div></div>
+  <div class="card kpi"><div class="l">Recebido no mês</div><div class="v">${brl(bruto)}</div></div>
+  <div class="card kpi"><div class="l">Líquido no mês</div><div class="v">${brl(liq)}</div><div class="h">${brl(bruto - liq)} de taxas</div></div>
+  <div class="card kpi"><div class="l">Cobranças</div><div class="v">${S.cob.length}</div></div></div>
+  <div class="card" style="margin-top:14px"><div class="tabs">${['todos', 'pendente', 'pago'].map(f => `<button class="${finFiltro === f ? 'on' : ''}" onclick="finFiltro='${f}';render()">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}
+  <span class="sp"></span><button class="btn s" onclick="exportaContador()">Exportar para o contador (CSV)</button></div>
+  <div class="tw"><table><thead><tr><th>Data</th><th>Paciente</th><th>Profissional</th><th>Forma</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>
+  ${l.map(c => `<tr><td>${fmtDate(c.dia)}</td><td>${esc(pac(c.pac).nome)}</td><td>${esc(prof(c.prof).nome)}</td><td>${c.forma}</td><td>${brl(c.valor)}</td><td>${c.status === 'pago' ? '<span class="pill ok">Pago</span>' : '<span class="pill warn">Pendente</span>'}</td><td>${c.status === 'pendente' ? `<button class="btn s p" onclick="receber('${c.id}')">Receber</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">Nada aqui.</td></tr>'}
+  </tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Remuneração dos profissionais (mês)</h3><p class="muted">Calculada sozinha pela regra de repasse de cada um. Acaba a planilha do fim do mês.</p>
+  <table><thead><tr><th>Profissional</th><th>Faturado</th><th>Repasse</th><th>A pagar</th><th>Fica na clínica</th></tr></thead><tbody>
+  ${rep.map(x => `<tr><td>${esc(x.p.nome)}</td><td>${brl(x.f)}</td><td>${Math.round(x.p.repasse * 100)}%</td><td><b>${brl(x.r)}</b></td><td>${brl(x.f - x.r)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function receber(id) {
+  const c = S.cob.find(x => x.id === id);
+  modal(`<h3>Receber ${brl(c.valor)} de ${esc(pac(c.pac).nome)}</h3><label>Forma de pagamento</label>
+  <select id="r-f">${['Pix', 'Cartão de crédito', 'Cartão de débito', 'Dinheiro', 'Convênio'].map(f => `<option ${f === c.forma ? 'selected' : ''}>${f}</option>`).join('')}</select>
+  ${S.caixa ? '' : '<p class="muted">O caixa está fechado: o valor entra no financeiro e vai para o caixa quando você abrir.</p>'}
+  <div class="row" style="margin-top:14px"><button class="btn p" onclick="confirmaReceb('${id}')">Confirmar recebimento</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function confirmaReceb(id) {
+  const c = S.cob.find(x => x.id === id); c.forma = $('#r-f').value; c.status = 'pago'; c.pagoEm = today();
+  if (S.caixa) S.caixa.mov.push({tipo: 'entrada', desc: `${pac(c.pac).nome} (${c.forma})`, valor: c.valor, forma: c.forma});
+  audit(`Recebeu ${brl(c.valor)} de ${pac(c.pac).nome} via ${c.forma}`); closeModal(); toast('Recebido'); render();
+}
+function exportaContador() {
+  const linhas = [['data', 'paciente', 'profissional', 'forma', 'valor', 'status']].concat(S.cob.map(c => [c.dia, pac(c.pac).nome, prof(c.prof).nome, c.forma, c.valor.toFixed(2), c.status]));
+  const csv = linhas.map(l => l.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv'})); a.download = 'financeiro-dalem-demo.csv'; a.click(); audit('Exportou o financeiro para o contador');
+}
+
+// ---------- caixa ----------
+function vCaixa() {
+  if (!S.caixa) return `<h1>Caixa do dia</h1><p class="sub">Abertura, entradas, saídas, sangria e fechamento, batendo com as cobranças pagas.</p>
+  <div class="card"><p>Nenhum caixa aberto. Informe o fundo de troco para começar.</p><div class="row"><input id="cx-v" type="number" value="200" style="width:160px"><button class="btn p" onclick="abreCaixa()">Abrir caixa</button></div></div>
+  <div class="card" style="margin-top:14px"><h3>Caixas fechados</h3>${S.caixas.length ? S.caixas.map(c => `<div class="list-item"><span class="sp">${c.dia}</span><b>${brl(c.total)}</b> ${c.dif === 0 ? '<span class="pill ok">bateu</span>' : `<span class="pill bad">diferença ${brl(c.dif)}</span>`}</div>`).join('') : '<div class="empty">Nenhum ainda.</div>'}</div>`;
+  const cx = S.caixa, ent = cx.mov.filter(m => m.tipo === 'entrada').reduce((s, m) => s + m.valor, 0), sai = cx.mov.filter(m => m.tipo !== 'entrada').reduce((s, m) => s + m.valor, 0);
+  const din = cx.fundo + cx.mov.filter(m => m.forma === 'Dinheiro').reduce((s, m) => s + (m.tipo === 'entrada' ? m.valor : -m.valor), 0);
+  return `<h1>Caixa do dia</h1><p class="sub">Aberto às ${cx.hora} com ${brl(cx.fundo)} de troco.</p>
+  <div class="grid g4"><div class="card kpi"><div class="l">Entradas</div><div class="v">${brl(ent)}</div></div><div class="card kpi"><div class="l">Saídas/sangrias</div><div class="v">${brl(sai)}</div></div>
+  <div class="card kpi"><div class="l">Dinheiro na gaveta</div><div class="v">${brl(din)}</div></div><div class="card kpi"><div class="l">Movimentos</div><div class="v">${cx.mov.length}</div></div></div>
+  <div class="card" style="margin-top:14px"><div class="row"><h3 class="sp" style="margin:0">Movimentos</h3><button class="btn s" onclick="sangria()">Sangria / saída</button><button class="btn s p" onclick="fechaCaixa()">Fechar caixa</button></div>
+  ${cx.mov.length ? cx.mov.map(m => `<div class="list-item"><span class="pill ${m.tipo === 'entrada' ? 'ok' : 'bad'}">${m.tipo}</span><span class="sp">${esc(m.desc)}</span><b>${brl(m.valor)}</b></div>`).join('') : '<div class="empty">Toda cobrança recebida entra aqui sozinha.</div>'}</div>`;
+}
+function abreCaixa() { S.caixa = {dia: today(), hora: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}), fundo: +$('#cx-v').value || 0, mov: []}; audit('Abriu o caixa'); render(); }
+function sangria() { const v = +prompt('Valor da sangria/saída (R$)', '50'); if (!v) return; S.caixa.mov.push({tipo: 'saída', desc: 'Sangria', valor: v, forma: 'Dinheiro'}); audit(`Sangria de ${brl(v)}`); render(); }
+function fechaCaixa() {
+  const cx = S.caixa; const esperado = cx.fundo + cx.mov.filter(m => m.forma === 'Dinheiro').reduce((s, m) => s + (m.tipo === 'entrada' ? m.valor : -m.valor), 0);
+  const contado = +prompt(`Quanto há em dinheiro na gaveta? (esperado ${brl(esperado)})`, esperado.toFixed(2)); if (isNaN(contado)) return;
+  S.caixas.unshift({dia: fmtDate(cx.dia), total: cx.mov.filter(m => m.tipo === 'entrada').reduce((s, m) => s + m.valor, 0), dif: Math.round((contado - esperado) * 100) / 100});
+  S.caixa = null; audit('Fechou o caixa'); render();
+}
+
+// ---------- convênios ----------
+function vConvenios() {
+  const st = {solicitada: 'warn', autorizada: 'ok', negada: 'bad'};
+  return `<div class="pagehead"><div class="sp"><h1>Convênios e autorizações</h1><p class="sub">Pedido de autorização com código, validade e a ficha assinada anexada. Sem procurar papel na gaveta.</p></div><button class="btn p" onclick="novaAut()">+ Nova autorização</button></div>
+  <div class="grid g4">${['solicitada', 'autorizada', 'negada'].map(s => `<div class="card kpi"><div class="l">${s}s</div><div class="v">${S.autoriz.filter(a => a.status === s).length}</div></div>`).join('')}<div class="card kpi"><div class="l">Com anexo</div><div class="v">${S.autoriz.filter(a => a.anexo).length}</div></div></div>
+  <div class="card" style="margin-top:14px"><div class="tw"><table><thead><tr><th>Paciente</th><th>Convênio</th><th>Procedimento</th><th>Código</th><th>Validade</th><th>Status</th><th></th></tr></thead><tbody>
+  ${S.autoriz.map(a => `<tr><td>${esc(pac(a.pac).nome)}</td><td>${esc(conv(a.conv).nome)}</td><td>${esc(a.proc)}</td><td>${esc(a.codigo || '—')}</td><td>${a.validade ? fmtDate(a.validade) : '—'}</td><td><span class="pill ${st[a.status]}">${a.status}</span></td><td>${a.status === 'solicitada' ? `<button class="btn s p" onclick="autoriza('${a.id}')">Registrar autorização</button>` : ''}</td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Contatos dos convênios</h3>${S.convs.filter(c => c.id !== 'part').map(c => `<div class="list-item"><span class="sp">${esc(c.nome)}</span>${esc(c.tel)}</div>`).join('')}</div>`;
+}
+function novaAut() {
+  modal(`<h3>Novo pedido de autorização</h3><label>Paciente</label><select id="a-p">${S.pacientes.filter(p => p.convenio !== 'part').map(p => `<option value="${p.id}">${esc(p.nome)} — ${esc(conv(p.convenio).nome)}</option>`).join('')}</select>
+  <label>Procedimento</label><input id="a-proc" value="Consulta"><div class="row" style="margin-top:14px"><button class="btn p" onclick="salvaAut()">Registrar pedido</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function salvaAut() { const p = pac($('#a-p').value); S.autoriz.unshift({id: uid(), pac: p.id, conv: p.convenio, proc: $('#a-proc').value, codigo: '', validade: '', status: 'solicitada', anexo: false}); audit(`Pediu autorização ao convênio para ${p.nome}`); closeModal(); render(); }
+function autoriza(id) { const a = S.autoriz.find(x => x.id === id); a.status = 'autorizada'; a.codigo = 'AUT-' + Math.floor(100000 + Math.random() * 899999); a.validade = addDays(today(), 30); a.anexo = true; audit(`Registrou autorização ${a.codigo}`); render(); }
+
+// ---------- relatórios ----------
+function vRelatorios() {
+  const dias = []; for (let i = 13; i >= 0; i--) dias.push(addDays(today(), -i));
+  const porDia = dias.map(d => S.cob.filter(c => c.status === 'pago' && c.pagoEm === d).reduce((s, c) => s + c.valor, 0));
+  const max = Math.max(...porDia, 1);
+  const ini = addDays(today(), -29), ant = addDays(today(), -59);
+  const per = (a, b) => S.cob.filter(c => c.status === 'pago' && c.pagoEm >= a && c.pagoEm < b);
+  const atual = per(ini, addDays(today(), 1)), antes = per(ant, ini);
+  const fat = atual.reduce((s, c) => s + c.valor, 0), fatAnt = antes.reduce((s, c) => s + c.valor, 0);
+  const tm = atual.length ? fat / atual.length : 0;
+  const ag30 = S.ag.filter(a => a.dia >= ini && a.dia <= today());
+  const faltas = ag30.filter(a => a.status === 'faltou').length;
+  const formas = {}; atual.forEach(c => formas[c.forma] = (formas[c.forma] || 0) + c.valor);
+  const var_ = fatAnt ? Math.round((fat - fatAnt) / fatAnt * 100) : 0;
+  return `<h1>Relatórios</h1><p class="sub">Últimos 30 dias, a partir do que aconteceu na agenda e no financeiro.</p>
+  <div class="grid g4"><div class="card kpi"><div class="l">Faturamento</div><div class="v">${brl(fat)}</div><div class="h">${var_ >= 0 ? '▲' : '▼'} ${Math.abs(var_)}% vs. 30 dias antes</div></div>
+  <div class="card kpi"><div class="l">Ticket médio</div><div class="v">${brl(tm)}</div></div>
+  <div class="card kpi"><div class="l">Taxa de faltas</div><div class="v">${ag30.length ? Math.round(faltas / ag30.length * 100) : 0}%</div><div class="h">${faltas} faltas em ${ag30.length}</div></div>
+  <div class="card kpi"><div class="l">Inadimplência</div><div class="v">${brl(S.cob.filter(c => c.status === 'pendente' && c.dia < addDays(today(), -7)).reduce((s, c) => s + c.valor, 0))}</div><div class="h">pendente há +7 dias</div></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Recebido por dia (14 dias)</h3><div class="chart" style="margin-bottom:22px">${porDia.map((v, i) => `<div title="${brl(v)}" style="height:${v / max * 100}%"><span>${dias[i].slice(8)}</span></div>`).join('')}</div></div>
+  <div class="card"><h3>Formas de pagamento</h3>${Object.entries(formas).sort((a, b) => b[1] - a[1]).map(([f, v]) => `<div style="margin-bottom:8px"><div class="row"><span class="sp">${f}</span><b>${brl(v)}</b></div><div class="bar"><i style="width:${v / fat * 100}%"></i></div></div>`).join('') || '<div class="empty">Sem recebimentos.</div>'}</div></div>`;
+}
+
+// ---------- reputação ----------
+function vReputacao() {
+  const media = S.aval.length ? S.aval.reduce((s, a) => s + a.nota, 0) / S.aval.length : 0;
+  const pendConv = S.ag.filter(a => a.status === 'atendido' && a.dia >= addDays(today(), -2)).filter(a => !S.convites.some(c => c.pac === a.pac && c.enviado));
+  return `<h1>Reputação</h1><p class="sub">Pede a avaliação no momento certo e trata a insatisfação em particular, antes de virar nota pública.</p>
+  <div class="grid g4"><div class="card kpi"><div class="l">Nota média</div><div class="v">${media.toFixed(1)} ★</div><div class="h">${S.aval.length} avaliações</div></div>
+  <div class="card kpi"><div class="l">Respondidas</div><div class="v">${S.aval.filter(a => a.resposta).length}/${S.aval.length}</div></div>
+  <div class="card kpi"><div class="l">Insatisfeitos em tratamento</div><div class="v">${S.aval.filter(a => a.privado).length}</div><div class="h">canal privado com o gestor</div></div>
+  <div class="card kpi"><div class="l">Pedir avaliação agora</div><div class="v">${pendConv.length}</div><div class="h">atendidos nos últimos 2 dias</div></div></div>
+  <div class="card" style="margin-top:14px"><h3>Peça a avaliação agora</h3>${S.clinica.linkGoogle ? '' : '<div class="alert">Falta o link do seu perfil no Google em Configurações. Sem ele, o convite sai sem para onde ir.</div>'}
+  ${pendConv.slice(0, 6).map(a => `<div class="list-item"><span class="sp"><b>${esc(pac(a.pac).nome)}</b> · atendido ${fmtDate(a.dia)}</span><button class="btn s" onclick="convite('${a.pac}')">Gerar convite</button></div>`).join('') || '<div class="empty">Ninguém esperando convite.</div>'}</div>
+  <div class="card" style="margin-top:14px"><h3>Avaliações e respostas</h3>
+  ${S.aval.map(a => `<div class="list-item" style="align-items:flex-start"><div style="width:70px"><b>${'★'.repeat(a.nota)}</b></div><div class="sp"><b>${esc(pac(a.pac).nome)}</b> ${a.privado ? '<span class="pill bad">tratado em particular</span>' : ''}<div>${esc(a.texto)}</div>
+  ${a.resposta ? `<div class="muted" style="margin-top:4px">↳ ${esc(a.resposta)}</div>` : `<button class="btn s" style="margin-top:6px" onclick="sugereResp('${a.id}')">Sugerir resposta</button>`}</div></div>`).join('')}</div>`;
+}
+function convite(pacId) {
+  const p = pac(pacId); const c = S.convites.find(x => x.pac === pacId) || (S.convites.push({pac: pacId, dia: today()}), S.convites[S.convites.length - 1]); c.enviado = true;
+  modal(`<h3>Convite para ${esc(p.nome)}</h3><textarea id="msg">Olá, ${esc(p.nome.split(' ')[0])}! Obrigado por vir à ${esc(S.clinica.nome)}. Como foi seu atendimento? Se gostou, sua avaliação ajuda outras pessoas a nos encontrar: ${esc(S.clinica.linkGoogle || '[link do Google]')}. Se algo não foi bom, responda aqui que o gestor fala com você.</textarea>
+  <div class="row" style="margin-top:10px"><button class="btn p" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#msg').value);toast('Copiado');closeModal();render()">Copiar</button></div>`);
+  audit(`Gerou convite de avaliação para ${p.nome}`);
+}
+function sugereResp(id) {
+  const a = S.aval.find(x => x.id === id), n = pac(a.pac).nome.split(' ')[0];
+  const sug = a.nota >= 4 ? `Obrigado, ${n}! Ficamos muito felizes com o seu retorno. Conte sempre com a gente.` : `${n}, sentimos muito pela sua experiência. Queremos entender o que aconteceu: nosso gestor vai entrar em contato com você hoje.`;
+  modal(`<h3>Resposta sugerida (você revisa antes)</h3><textarea id="rs">${esc(sug)}</textarea><div class="row" style="margin-top:10px"><button class="btn p" onclick="salvaResp('${id}')">Aprovar resposta</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);
+}
+function salvaResp(id) { const a = S.aval.find(x => x.id === id); a.resposta = $('#rs').value; audit('Respondeu uma avaliação'); closeModal(); render(); }
+
+// ---------- trazer de volta ----------
+function vRetorno() {
+  const corte = addDays(today(), -21);
+  const sumidos = S.pacientes.filter(p => p.ultimaVisita && p.ultimaVisita < corte && !S.ag.some(a => a.pac === p.id && a.dia >= today() && a.status !== 'cancelado'));
+  const aniv = S.pacientes.filter(p => p.nasc.slice(5, 7) === today().slice(5, 7));
+  return `<h1>Trazer de volta</h1><p class="sub">Paciente que some não volta sozinho. O sistema mostra quem ligar e já deixa a mensagem pronta.</p>
+  <div class="grid g2"><div class="card"><h3>Sem voltar há mais de 3 semanas · ${sumidos.length}</h3>
+  ${sumidos.map(p => `<div class="list-item"><span class="sp"><b>${esc(p.nome)}</b><div class="muted">última visita ${fmtDate(p.ultimaVisita)}</div></span><button class="btn s" onclick="msgVolta('${p.id}')">Mensagem</button></div>`).join('') || '<div class="empty">Todo mundo em dia.</div>'}</div>
+  <div class="card"><h3>Aniversariantes do mês · ${aniv.length}</h3>${aniv.map(p => `<div class="list-item"><span class="sp">${esc(p.nome)}</span><span class="muted">${p.nasc.slice(8)}/${p.nasc.slice(5, 7)}</span></div>`).join('') || '<div class="empty">Nenhum este mês.</div>'}</div></div>`;
+}
+function msgVolta(id) {
+  const p = pac(id);
+  modal(`<h3>Mensagem para ${esc(p.nome)}</h3><textarea id="msg">Olá, ${esc(p.nome.split(' ')[0])}! Faz um tempinho que não te vemos na ${esc(S.clinica.nome)}. Que tal agendar seu retorno? Temos horários esta semana. Responda aqui que a gente marca.</textarea>
+  <div class="row" style="margin-top:10px"><button class="btn p" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#msg').value);toast('Copiado');closeModal()">Copiar</button></div>`);
+}
+
+// ---------- LGPD ----------
+function vLgpd() {
+  const itens = [['Isolamento por clínica', 'Cada clínica tem seu espaço. Nenhum dado é visto por outra empresa.'], ['Permissões por função', 'Recepção, profissional e dono veem só o que precisam.'], ['Trilha de auditoria', 'Quem fez o quê, e quando — inclusive exportações.'], ['Direitos do titular', 'Exportar e eliminar dados do paciente por botão, mantendo o que a lei obriga a guardar.'], ['Sessão que expira', 'Parou de usar, a sessão cai sozinha.'], ['Tráfego HTTPS', 'Tudo criptografado em trânsito.']];
+  return `<div class="pagehead"><div class="sp"><h1>Segurança e LGPD</h1><p class="sub">A clínica guarda dado sensível de saúde. O sistema foi desenhado para isso desde o começo.</p></div><button class="btn" onclick="exportaAud()">Exportar trilha (CSV)</button></div>
+  <div class="grid g3">${itens.map(i => `<div class="card"><h3>🔒 ${i[0]}</h3><div class="muted">${i[1]}</div></div>`).join('')}</div>
+  <div class="card" style="margin-top:14px"><h3>Trilha de auditoria (ao vivo nesta demo)</h3><div class="tw"><table><thead><tr><th>Quem</th><th>Ação</th><th>Quando</th></tr></thead><tbody>
+  ${S.auditoria.slice(0, 50).map(a => `<tr><td>${esc(a.quem)}</td><td>${esc(a.acao)}</td><td>${a.quando}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function exportaAud() { const csv = 'quem;acao;quando\n' + S.auditoria.map(a => [a.quem, a.acao, a.quando].map(x => `"${x}"`).join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv'})); a.download = 'auditoria.csv'; a.click(); audit('Exportou a trilha de auditoria'); }
+
+// ---------- configurações ----------
+function vConfig() {
+  const c = S.clinica;
+  return `<h1>Configurações</h1><p class="sub">O que você preencher aqui sai no cabeçalho de receitas, atestados e nos convites.</p>
+  <div class="grid g2"><div class="card"><h3>Dados da clínica</h3>
+  <label>Nome</label><input id="c-nome" value="${esc(c.nome)}"><label>CNPJ</label><input id="c-cnpj" value="${esc(c.cnpj)}" placeholder="00.000.000/0001-00 (fictício)">
+  <label>Endereço</label><input id="c-end" value="${esc(c.endereco)}"><label>Telefone</label><input id="c-tel" value="${esc(c.telefone)}">
+  <label>Link do perfil no Google</label><input id="c-g" value="${esc(c.linkGoogle)}" placeholder="https://g.page/…">
+  <div class="grid g2"><div><label>Taxa do cartão (%)</label><input id="c-tc" type="number" step="0.1" value="${(c.taxaCartao * 100).toFixed(1)}"></div><div><label>Taxa do Pix (%)</label><input id="c-tp" type="number" step="0.1" value="${(c.taxaPix * 100).toFixed(1)}"></div></div>
+  <div style="margin-top:14px"><button class="btn p" onclick="salvaConfig()">Salvar</button></div></div>
+  <div class="card"><h3>Equipe</h3>${S.profs.map(p => `<div class="list-item"><span style="width:10px;height:10px;border-radius:50%;background:${p.cor}"></span><div class="sp"><b>${esc(p.nome)}</b><div class="muted">${esc(p.esp)} · ${esc(p.reg)}</div></div><span class="pill">repasse ${Math.round(p.repasse * 100)}%</span></div>`).join('')}</div></div>`;
+}
+function salvaConfig() {
+  Object.assign(S.clinica, {nome: $('#c-nome').value, cnpj: $('#c-cnpj').value, endereco: $('#c-end').value, telefone: $('#c-tel').value, linkGoogle: $('#c-g').value, taxaCartao: (+$('#c-tc').value || 0) / 100, taxaPix: (+$('#c-tp').value || 0) / 100});
+  audit('Atualizou as configurações da clínica'); toast('Salvo'); render();
+}
+
+// ---------- modal e render ----------
+function modal(html) { $('#modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
+function closeModal() { $('#modal').innerHTML = ''; }
+const VIEWS = {painel: vPainel, agenda: vAgenda, pacientes: vPacientes, atendimento: vAtendimento, financeiro: vFinanceiro, caixa: vCaixa, convenios: vConvenios, relatorios: vRelatorios, reputacao: vReputacao, retorno: vRetorno, lgpd: vLgpd, config: vConfig};
+function render() { save(); renderNav(); $('#org-nome').textContent = S.clinica.nome; $('#main').innerHTML = demoBar() + VIEWS[rota](); try { lucide.createIcons(); } catch (e) {} }
+render();
+window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); go('pacientes'); setTimeout(() => { const i = document.querySelector('main input'); if (i) i.focus(); }, 0); } });
+</script>
+</body>
+</html>

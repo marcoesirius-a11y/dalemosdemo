@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dalem OS Saúde — o sistema que organiza a clínica e cuida melhor do paciente</title>
+<meta name="description" content="Agenda, prontuário, documentos, financeiro, convênios, reputação e LGPD num só lugar para clínicas e consultórios. Projeto do Hack Brasil 2026, trilha Saúde & bem-estar.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" rel="stylesheet">
+<style>
+:root{--brand:oklch(49.4% .223 287);--brand2:oklch(65.3% .163 289);--grad:linear-gradient(120deg,var(--brand),var(--brand2));--ink:oklch(20.3% .062 285);--muted:oklch(38.3% .055 288);--line:oklch(91.9% .017 291);--bg:oklch(96.8% .011 292);--soft:oklch(94.7% .024 291);--shadow:0 8px 24px -14px oklch(32.8% .147 283/.3)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.logo,.num{font-family:Manrope,Inter,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header{padding:0 0 70px}
+.top{display:flex;justify-content:space-between;align-items:center;height:70px;position:sticky;top:0;background:oklab(1 0 0/.95);border-bottom:1px solid var(--line);padding:0 20px;z-index:10}
+.logo{font-weight:800;display:flex;align-items:center;gap:8px}.logo span{background:var(--grad);color:#fff;border-radius:22px;padding:6px 12px;font-size:14px}
+.btn{display:inline-flex;align-items:center;background:var(--grad);color:#fff;text-decoration:none;font-weight:600;padding:0 20px;height:46px;border-radius:999px;font-size:14px;box-shadow:0 12px 30px -14px oklch(49.4% .223 287/.6)}
+.btn.o{background:#fff;color:var(--ink);border:.67px solid var(--line);box-shadow:none}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:24px 0 16px;max-width:780px;font-weight:800}
+.lead{font-size:18px;color:var(--muted);max-width:680px}
+.tag{display:inline-block;background:var(--soft);color:var(--brand);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;margin-top:56px}
+section{padding:56px 0}h2{font-size:28px;margin:0 0 8px;font-weight:800}.sub{color:var(--muted);margin:0 0 26px;max-width:720px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}
+.card{border:.67px solid var(--line);border-radius:26px;padding:22px;background:#fff;box-shadow:var(--shadow)}
+.card h3{margin:0 0 6px;font-size:17px}.card p{margin:0;color:var(--muted)}
+.alt{background:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+ul.check{padding:0;list-style:none}ul.check li{padding:7px 0 7px 30px;position:relative}ul.check li:before{content:"✓";position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;background:var(--soft);color:var(--brand);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.note{font-size:13px;color:var(--muted)}
+footer{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px;background:#fff}
+@media(max-width:800px){.grid,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo"><span>Dalem OS</span>Saúde</div><a class="btn" href="app.html">Abrir a demonstração</a></div>
+<header><div class="wrap">
+  <span class="tag">Hack Brasil 2026 · trilha Saúde & bem-estar</span>
+  <h1>A clínica organizada, para o profissional cuidar do paciente — e não da papelada.</h1>
+  <p class="lead">O Dalem OS Saúde junta agenda, atendimento, prontuário, documentos, cobrança, convênios, avaliações e LGPD num só sistema, pensado para clínicas e consultórios pequenos e médios do Brasil.</p>
+  <div class="row"><a class="btn" href="app.html">Testar agora, sem cadastro</a><a class="btn o" href="#como">Como funciona</a></div>
+  <p class="note">A demonstração usa só dados fictícios.</p>
+</div></header>
+
+<section><div class="wrap">
+  <h2>O problema</h2>
+  <p class="sub">Num consultório típico, a recepção vive entre a agenda no caderno ou numa planilha, o WhatsApp pessoal, a maquininha, a pasta de convênios e o papel de receita. O resultado é conhecido de qualquer paciente:</p>
+  <div class="grid">
+    <div class="card"><h3>Horário perdido</h3><p>Paciente falta, ninguém confirmou antes, e quem queria aquele horário não foi chamado.</p></div>
+    <div class="card"><h3>Dinheiro que escapa</h3><p>Consulta feita e não cobrada, taxa da maquininha que ninguém desconta, repasse do profissional calculado na mão.</p></div>
+    <div class="card"><h3>Paciente esquecido</h3><p>Quem precisava de retorno some, a avaliação ruim vira pública e o documento sai sem CNPJ ou sem o registro do profissional.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="como"><div class="wrap">
+  <h2>O que o Dalem OS faz</h2>
+  <p class="sub">Cada passo do atendimento puxa o próximo sozinho. Ninguém precisa lembrar de nada.</p>
+  <div class="grid">
+    <div class="card"><h3>📅 Agenda que confirma</h3><p>Confirmação e lembrete prontos para WhatsApp, chegada, faltas e fila de espera: quando alguém cancela, o sistema já mostra quem chamar.</p></div>
+    <div class="card"><h3>🩺 Atendimento com a ficha na mão</h3><p>Histórico e alergias do paciente em destaque. Receita, atestado e pedido de exame impressos com cabeçalho da clínica e o registro do profissional.</p></div>
+    <div class="card"><h3>📁 Prontuário</h3><p>Todo atendimento fica registrado por profissional e data, com os documentos gerados.</p></div>
+    <div class="card"><h3>💳 Financeiro automático</h3><p>Atendimento finalizado vira cobrança. Pix, cartão, dinheiro ou convênio, com a taxa da maquininha descontada e o repasse de cada profissional calculado.</p></div>
+    <div class="card"><h3>🧾 Caixa do dia</h3><p>Abertura, sangria e fechamento conferindo a gaveta com o que foi recebido.</p></div>
+    <div class="card"><h3>📋 Convênios</h3><p>Pedidos de autorização com código, validade e ficha anexada.</p></div>
+    <div class="card"><h3>⭐ Reputação</h3><p>Pede avaliação logo depois de um bom atendimento e leva a insatisfação para o gestor em particular, antes de virar nota pública.</p></div>
+    <div class="card"><h3>🔁 Trazer de volta</h3><p>Mostra quem não volta há semanas e os aniversariantes, com a mensagem pronta.</p></div>
+    <div class="card"><h3>🔒 LGPD de verdade</h3><p>Trilha de auditoria, permissões por função e botões para exportar ou eliminar os dados do paciente, guardando o que a lei obriga.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap two">
+  <div><h2>Para o profissional de saúde</h2>
+  <ul class="check">
+    <li>Menos tempo com recepção, planilha e papel; mais tempo de consulta.</li>
+    <li>Agenda mais cheia: confirmação reduz faltas e a fila de espera ocupa os cancelamentos.</li>
+    <li>Nenhuma consulta esquecida sem cobrança, e o fim do mês sem planilha de repasse.</li>
+    <li>Documentos saem completos e assinados, do jeito que a farmácia e o RH conferem.</li>
+    <li>Relatórios de faturamento, ticket médio, faltas e inadimplência sem montar nada.</li>
+  </ul></div>
+  <div><h2>Para o paciente</h2>
+  <ul class="check">
+    <li>Recebe lembrete e confirma a consulta pelo WhatsApp, sem ligar.</li>
+    <li>Espera menos e é chamado quando um horário abre.</li>
+    <li>É atendido por quem já vê o histórico e as alergias dele na tela.</li>
+    <li>Leva receita e atestado legíveis e válidos.</li>
+    <li>Tem os dados de saúde protegidos e pode pedir cópia ou exclusão, como garante a LGPD.</li>
+    <li>Quando teve um problema, é ouvido pelo gestor.</li>
+  </ul></div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>O que nos diferencia</h2>
+  <div class="grid">
+    <div class="card"><h3>O fluxo inteiro, encadeado</h3><p>Agendar → confirmar → chegar → atender → documentar → cobrar → pedir avaliação → trazer de volta. Cada etapa alimenta a próxima.</p></div>
+    <div class="card"><h3>Avisa o que falta</h3><p>O painel diz em português claro o que está errado (documento sem CNPJ, convite sem link) e leva direto para corrigir.</p></div>
+    <div class="card"><h3>Feito para a clínica pequena</h3><p>Sem implantação de meses: abriu, cadastrou, usou. Linguagem da recepção, não de software.</p></div>
+    <div class="card"><h3>Ético por desenho</h3><p>O sistema não diagnostica nem prescreve. Quem decide é sempre o profissional; o Dalem OS organiza e registra.</p></div>
+    <div class="card"><h3>LGPD no produto</h3><p>Exportar e eliminar dados do titular por botão, mantendo prontuário e registros fiscais que a lei manda guardar.</p></div>
+    <div class="card"><h3>Gestão e cuidado juntos</h3><p>Do caixa ao prontuário, a mesma ferramenta, para quem toca o consultório sozinho ou com equipe.</p></div>
+  </div>
+  <div class="row"><a class="btn" href="app.html">Abrir a demonstração</a><a class="btn o" href="https://github.com/marcoesirius-a11y/dalemosdemo">Código no GitHub</a></div>
+</div></section>
+
+<footer><div class="wrap">Dalem OS Saúde · Projeto de Marco Aurelio Soares (São Gonçalo/RJ) para o Hack Brasil 2026. A demonstração usa apenas dados sintéticos; nenhum dado real de paciente é coletado.</div></footer>
+</body>
+</html>
